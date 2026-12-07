@@ -49,7 +49,7 @@ const AR = {
   "Only {0} in stock.":"المتوفر {0} فقط.","Sale {0} saved":"تم حفظ البيع {0}","Lesson deleted":"تم حذف الدرس","Post approved":"تمت الموافقة على المنشور","Post hidden":"تم إخفاء المنشور","You already reported this post.":"لقد أبلغت عن هذا المنشور مسبقاً.","Thanks. The owner will review this post.":"شكراً. سيراجع المالك هذا المنشور.",
   "Shown in the shop":"ظاهر في المتجر","Hidden from the shop":"مخفي من المتجر","Add your name and a message.":"أضف اسمك ورسالة.","Sent. It appears after approval.":"تم الإرسال. سيظهر بعد الموافقة.","Use a link that starts with https://":"استخدم رابطاً يبدأ بـ https://","Lesson added":"تمت إضافة الدرس",
   "Could not save the catalogue. Check your connection.":"تعذر حفظ المنتجات. تحقق من الاتصال.","Storage is full. Delete old items first.":"المساحة ممتلئة. احذف عناصر قديمة أولاً.","Could not save. Check your connection.":"تعذر الحفظ. تحقق من الاتصال.","Could not delete. Try again.":"تعذر الحذف. حاول مرة أخرى.",
-  "Member":"عضو","Vertex Dental Supply home":"الصفحة الرئيسية لـ Vertex Dental Supply","Main":"القائمة الرئيسية"
+  "Member":"عضو","Yusf":"يوسف","Vertex Dental Supply home":"الصفحة الرئيسية لـ Vertex Dental Supply","Main":"القائمة الرئيسية"
 };
 let lang = (() => { try { return localStorage.getItem("vd-lang") || ((navigator.language||"").startsWith("ar") ? "ar" : "en"); } catch { return "en"; } })();
 const tr = (s, ...a) => ((lang === "ar" && AR[s]) || s).replace(/\{(\d)\}/g, (m,i) => a[i] ?? "");
@@ -171,6 +171,7 @@ function applyLang() {
   $("#langBtn").textContent = lang === "ar" ? "English" : "العربية";
   $("#langBtn").lang = lang === "ar" ? "en" : "ar";
   $("#cartLabel").textContent = tr("Cart");
+  $("#topName").textContent = tr("Yusf");
   $("#cartBtn").setAttribute("aria-label", tr("Open cart"));
   $("#homeLink").setAttribute("aria-label", tr("Vertex Dental Supply home"));
   $("#tabs").setAttribute("aria-label", tr("Main")); $("#dock").setAttribute("aria-label", tr("Main"));
