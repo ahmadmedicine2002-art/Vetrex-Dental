@@ -71,7 +71,9 @@ function mkLine(l) {
   return o;
 }
 function finalize(t) {
-  t.total = t.lines.reduce((s, l) => s + l.qty * l.price, 0);
+  t.sub = t.lines.reduce((s, l) => s + l.qty * l.price, 0);
+  t.disc = t.type === "sale" ? Math.min(t.sub, Math.max(0, Math.round(+t.disc || 0))) : 0;
+  t.total = t.sub - t.disc;
   t.costTotal = t.type === "sale" ? t.lines.reduce((s, l) => s + l.qty * l.cost, 0) : t.total;
   return t;
 }
@@ -136,7 +138,7 @@ function blank() {
       {id:"k5", name:"Stage 5 Final Year Kit", stage:5, desc:"Everything for your final clinical cases.", on:true, items:[["i13",1],["i11",1],["i50",1],["i51",1],["i28",1],["i16",1]]}
     ],
     courses: [],
-    tx: [], expenses: [], posts: [],
+    tx: [], expenses: [], posts: [], clients: [],
     users: STAFF.map(s => ({...s, phone:"", target:0, on:true, at:Date.now()}))
   };
 }
@@ -146,6 +148,7 @@ function load() {
     const j = JSON.parse(localStorage.getItem(KEY));
     if (j && j.v === 4 && Array.isArray(j.tx)) {
       for (const s of STAFF) { const u = j.users.find(x => x.id === s.id); if (!u) j.users.push({...s, phone:"", target:0, on:true, at:Date.now()}); }
+      if (!Array.isArray(j.clients)) j.clients = [];
       return j;
     }
     ["vx3", "vx3-me"].forEach(k => localStorage.removeItem(k));
