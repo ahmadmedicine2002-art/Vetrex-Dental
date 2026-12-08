@@ -27,7 +27,7 @@ const I = {
 const TOOTH = '<svg viewBox="0 0 40 46" fill="none" stroke="#fff" stroke-width="2.5"><path d="M10 4c-6 0-8 6-7 12 1 7 3 26 8 26 4 0 4-14 9-14s5 14 9 14c5 0 7-19 8-26 1-6-1-12-7-12-5 0-6 3-10 3S15 4 10 4z"/></svg>';
 
 /* ---------- UI state ---------- */
-const U = {tab:"in", who:"doctor", stage:1, err:"", q:"", cat:"All", sf:"all", sn:40, stab:"items", stq:"", per:"month", dtab:"over", em:0, sstage:0, croom:"student", openCmt:null};
+const U = {tab:"in", who:"doctor", stage:1, err:"", q:"", cat:"All", sf:"all", sn:40, stab:"items", stq:"", per:"month", dtab:"over", em:0, sstage:0, view:"doctor", openCmt:null};
 let CART = [];
 const newDraft = () => ({lines:[], party:"", phone:"", paid:true});
 const D2 = {sell:newDraft(), buy:newDraft()};
@@ -71,16 +71,16 @@ const okCount = () => waitPosts().length + waitCmts().length + (isOwner() ? wait
 
 /* ---------- Routing ---------- */
 const NAV = {
-  owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"]],
-  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"]],
+  owner:[["o/sales","Sales","sell",["o/sell"]],["o/stock","Stock","stock",["o/buy"]],["o/ok","Approve","ok"],["o/data","Data","data"],["shop","Shop","shop"]],
+  admin:[["a/rc","Receipts","sell",["a/new"]],["a/ok","Approve","ok"],["shop","Shop","shop"]],
   rep:[["r/home","My month","target"],["r/new","New receipt","plus"]]
 };
 const PAGES = {owner:["o/sales","o/sell","o/stock","o/buy","o/ok","o/data"], admin:["a/rc","a/new","a/ok"], rep:["r/home","r/new"]};
 const HOME = r => "#" + PAGES[r][0];
 function custTabs() {
-  if (ME.role === "doctor") return [["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["orders","My orders","orders"]];
-  if (ME.role === "student") return [["shop","Shop","shop"],["stage","My stage","stage"],["community","Community","community"],["orders","My orders","orders"]];
-  return [["shop","Shop","shop"],["stage","Students","stage"],["courses","Courses","courses"],["community","Community","community"]];
+  const role = PAGES[ME.role] ? U.view : ME.role;
+  if (role === "doctor") return [["shop","Shop","shop"],["courses","Courses","courses"],["community","Community","community"],["orders","My orders","orders"]];
+  return [["shop","Shop","shop"],["stage","My stage","stage"],["community","Community","community"],["orders","My orders","orders"]];
 }
 function route() {
   const h = location.hash.slice(1);
@@ -88,7 +88,7 @@ function route() {
   const pg = PAGES[ME.role];
   if (pg) {
     if (pg.includes(h)) return {k:"work", p:h};
-    if (ME.role !== "rep" && ["shop","stage","courses","community"].includes(h)) return {k:"store", p:h};
+    if (ME.role !== "rep" && custTabs().some(t => t[0] === h)) return {k:"store", p:h};
     return {k:"work", p:pg[0]};
   }
   const ok = custTabs().map(t => t[0]);
@@ -109,7 +109,7 @@ function render() {
     if (/sell|new|buy/.test(r.p)) bar = `<div class="bar-act" id="bar">${draftBar(r.p === "o/buy" ? "buy" : "sell")}</div>`;
   } else {
     nav = custTabs().map(([k, l, ic]) => ({href:"#" + k, l, ic, on:k === r.p, n:0}));
-    body = `${ME.role === "owner" || ME.role === "admin" ? `<div class="banner info"><span>${tr("Customer view")}</span><a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders}[r.p] || vShop)()}`;
+    body = `${ME.role === "owner" || ME.role === "admin" ? `<div class="banner info"><b>${tr("Customer view")}</b>${seg("view", U.view, [["doctor", tr("Doctor")], ["student", tr("Student")]])}<a class="btn sm pri" href="${HOME(ME.role)}">${I.back}${tr("Back")}</a></div>` : ""}${({shop:vShop, stage:vStage, courses:vCourses, community:vCommunity, orders:vOrders}[r.p] || vShop)()}`;
     if (!PAGES[ME.role] && r.p !== "orders") bar = shopBar();
   }
   const links = nav.map(x => `<a href="${x.href}" ${x.on ? 'aria-current="page"' : ""}>${I[x.ic]}<span>${tr(x.l)}</span>${x.n ? `<b class="dot">${x.n}</b>` : ""}</a>`).join("");
@@ -203,11 +203,10 @@ function vStage() {
     <h2 class="h2">${tr("Courses")}</h2>${courseCards(cs)}`;
 }
 function vCommunity() {
-  const room = PAGES[ME.role] ? U.croom : ME.role, staff = !!PAGES[ME.role];
+  const staff = !!PAGES[ME.role], room = staff ? U.view : ME.role;
   const mine = D.posts.filter(p => p.room === room && p.status === "pending" && p.by === ME.id);
   const feed = D.posts.filter(p => p.room === room && p.status === "approved").sort((a, b) => b.at - a.at);
   return `${head(room === "student" ? tr("Students community") : tr("Doctors community"))}
-    ${staff ? `<div style="margin-bottom:12px">${seg("croom", room, [["student", tr("Students")], ["doctor", tr("Doctors")]])}</div>` : ""}
     <form class="panel stack" id="postF"><textarea name="text" maxlength="1200" required placeholder="${tr("Write a post…")}" dir="auto" aria-label="${tr("Write a post…")}"></textarea><button class="btn pri" type="submit" style="justify-self:start">${tr("Post")}</button></form>
     <div class="stack" style="margin-top:16px">${mine.map(p => `<article class="post" style="border-style:dashed">${pill("pending")}<p class="txt" dir="auto">${esc(p.text)}</p></article>`).join("")}
     ${feed.length ? feed.map(postCard).join("") : empty(tr("No posts yet"))}</div>`;
@@ -650,7 +649,7 @@ const A = {
   pview: v => prodDlg(v),
   kview: v => kitDlg(v),
   sstage(v) { U.sstage = +v; render(); },
-  croom(v) { U.croom = v; render(); },
+  view(v) { U.view = v; const h = location.hash.slice(1); if (!custTabs().some(t => t[0] === h)) location.hash = "#shop"; else render(); },
   cart: cartDlg,
   cadd(v) {
     const [k, id] = v.split(":"), c = CART.find(x => x.kind === k && x.ref === id);
@@ -836,7 +835,7 @@ document.addEventListener("submit", async e => {
   }
   if (f.id === "postF") {
     const text = f.elements.text.value.trim(); if (!text) return;
-    const staff = !!PAGES[ME.role], room = staff ? U.croom : ME.role;
+    const staff = !!PAGES[ME.role], room = staff ? U.view : ME.role;
     D.posts.unshift({id:uid("p"), room, by:ME.id, author:ME.name, text, at:Date.now(), status:staff ? "approved" : "pending", likes:[], comments:[], reports:0});
     save(); toast(staff ? "✓" : tr("Sent. Shown after approval.")); render(); return;
   }
