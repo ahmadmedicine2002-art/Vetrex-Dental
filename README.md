@@ -19,14 +19,14 @@ This version has no accounts and no server. Everything (stock, orders, posts) is
 
 ## The app
 
-Open: https://ahmadmedicine2002-art.github.io/Vetrex-Dental/
+Vertex Dental Supply runs in the browser. Open `index.html` or the GitHub Pages link.
 
-- **Sign in / create account** with an animated start screen. Customers choose **Doctor** or **Dental student** (with stage 1–5).
-- **Doctors**: shop, doctor courses, doctors community, their orders.
-- **Students**: shop, their stage package and student courses, students community, their orders.
-- **Representatives**: write their own sale receipts and see the month against their target.
-- **Owner and admins**: a separate control room with dashboard, online orders, sell, buy stock, receipts, stock, expenses, analytics (sales, profit, expenses, net profit), team and targets, content (packages, courses, community) and settings (Excel export, backup).
-- Starts with sample data. Owner → Settings → Start fresh to begin for real.
-- Data is saved in the browser on each device until an online database is connected.
+- **Owner**: 4 places. Sales (all receipts), Stock (items, purchases, packages, courses, buy stock with new items), Approve (rep and admin receipts, online orders, posts, comments), Data (profit, spends, team and targets).
+- **Admins**: make receipts that need the owner's OK, and approve or hide posts and comments.
+- **Representatives**: make receipts and see their month against their target.
+- **Doctors and students**: shop, courses (students also get stage packages), their own community.
+- Receipts save as a PDF file you can share or keep on the phone.
+- English, Arabic and Kurdish. Item names and prices always stay in English. Works in light and dark mode.
 
-Files: `index.html` (layout and style), `js/core.js` (data, accounts, business rules), `js/views.js` (screens), `js/ar.js` (Arabic).
+Files: `index.html` (layout and styles), `js/core.js` (data and rules), `js/views.js` (screens), `js/ar.js` and `js/ku.js` (translations).
+Data is saved in the browser of each device (localStorage key `vx4`).
